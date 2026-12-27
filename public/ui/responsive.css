@@ -1,0 +1,306 @@
+/* MEDIA PANTALLA Y PESTAÑAS — se carga último para ganar a las reglas base.
+   > 1200px : 3 columnas completas (290 / 340 / resto).
+   ≤ 1200px : barra de 1 línea con COLA + INSPECTOR y drawer SESIONES (N).
+   ≤ 820px  : pestañas de pantalla completa SESIONES | COLA | INSPECTOR. */
+
+/* La barra de conmutación no existe en pantalla ancha. */
+.viewbar {
+  display: none;
+  align-items: stretch;
+  gap: 0;
+  background: #FFFFFF;
+  border-bottom: 2px solid #000000;
+}
+
+.viewbar-split,
+.viewbar-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.viewbar-tabs {
+  display: none;
+}
+
+.view-btn {
+  flex: 1 1 auto;
+  border: none;
+  border-right: 1px solid #000000;
+  padding: 8px 10px;
+  font-size: 11px;
+  background: #FFFFFF;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.view-btn:last-child {
+  border-right: none;
+}
+
+.view-btn:hover {
+  background: var(--yellow);
+  color: #000000;
+}
+
+.view-btn.active {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.drawer-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  z-index: 140;
+}
+
+/* ---------- ≤ 1200px : MEDIA PANTALLA (2 paneles + drawer) ---------- */
+@media (max-width: 1200px) {
+  .viewbar {
+    display: flex;
+    /* Por encima del fondo oscuro: la barra sigue clicable con el drawer abierto. */
+    position: relative;
+    z-index: 145;
+  }
+
+  body.office-mode .viewbar {
+    display: none;
+  }
+
+  .workspace {
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: calc(100vh - 120px);
+  }
+
+  /* La columna de sesiones pasa a drawer: no roba ancho al inspector. */
+  .col-sessions {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(360px, 92vw);
+    z-index: 150;
+    display: none;
+    overflow: auto;
+    background: #FFFFFF;
+    border-right: 2px solid #000000;
+  }
+
+  .workspace[data-view="sessions"] .col-sessions {
+    display: flex;
+  }
+
+  .workspace[data-view="sessions"] .drawer-backdrop {
+    display: block;
+  }
+
+  .col-sessions .drawer-close {
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  /* Cola estrecha: los filtros se reparten en 2 filas limpias. */
+  .col-queue .tab-btn {
+    flex: 1 1 45%;
+    padding: 6px 4px;
+    font-size: 10px;
+  }
+
+  .col-queue .queue-row {
+    padding: 8px 8px 8px 10px;
+  }
+}
+
+/* ---------- ≤ 1150px : BARRA SUPERIOR Y ESTADO COMPACTAS ---------- */
+@media (max-width: 1150px) {
+  .topbar {
+    padding: 6px 10px;
+    gap: 6px;
+  }
+
+  .brand {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .brand-tag {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+
+  .topbar-controls {
+    gap: 4px;
+  }
+
+  .top-btn {
+    padding: 4px 7px;
+    font-size: 10px;
+  }
+
+  /* Los 4 botones de fase se agrupan en un select: nunca 3 filas. */
+  .top-btn[data-phase] {
+    display: none;
+  }
+
+  .phase-select {
+    display: inline-block;
+  }
+
+  .status-strip {
+    padding: 4px 10px;
+    gap: 6px;
+    font-size: 10px;
+  }
+
+  .status-items {
+    gap: 10px;
+  }
+
+  .status-item strong {
+    max-width: 220px;
+  }
+
+  .btn-small {
+    padding: 2px 6px;
+  }
+}
+
+/* ---------- ≤ 820px : PESTAÑAS DE PANTALLA COMPLETA ---------- */
+@media (max-width: 820px) {
+  .viewbar-split {
+    display: none;
+  }
+
+  .viewbar-tabs {
+    display: flex;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .col {
+    border-right: none;
+  }
+
+  /* En pestañas la columna de sesiones vuelve al flujo: una sola visible. */
+  .col-sessions {
+    position: static;
+    width: auto;
+    z-index: auto;
+    border-right: none;
+  }
+
+  .col-sessions .drawer-close {
+    display: none;
+  }
+
+  .workspace[data-view="sessions"] .col-queue,
+  .workspace[data-view="sessions"] .col-inspector,
+  .workspace[data-view="queue"] .col-sessions,
+  .workspace[data-view="queue"] .col-inspector,
+  .workspace[data-view="inspector"] .col-sessions,
+  .workspace[data-view="inspector"] .col-queue {
+    display: none;
+  }
+
+  .workspace[data-view="sessions"] .drawer-backdrop {
+    display: none;
+  }
+
+  .col-queue .tab-btn {
+    flex: 1 1 0;
+    font-size: 11px;
+  }
+
+  .action-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .status-item strong {
+    max-width: 140px;
+  }
+
+  .office-view.open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .office-stage-col {
+    border-right: none;
+    border-bottom: 2px solid #000000;
+  }
+
+  .office-inspector {
+    border-top: 2px solid #000000;
+  }
+}
+
+/* ---------- ≤ 600px : VISTA TÁCTIL PARA EL TELÉFONO ---------- */
+@media (max-width: 600px) {
+  .topbar {
+    padding: 6px 8px;
+  }
+
+  /* Selector rápido de MODO visible y táctil en la barra superior. */
+  .top-btn.mode-btn {
+    min-height: 48px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .top-btn {
+    min-height: 40px;
+  }
+
+  .status-strip {
+    flex-wrap: wrap;
+  }
+
+  .status-items {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+
+  .col-queue .tab-btn {
+    min-height: 44px;
+  }
+
+  .queue-row {
+    padding: 10px;
+  }
+
+  /* APROBAR, DEVOLVER y RECHAZAR cómodos para el pulgar. */
+  .action-bar {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    position: sticky;
+    bottom: 0;
+    background: #FFFFFF;
+    padding-bottom: 8px;
+  }
+
+  .action-bar .btn-approve,
+  .action-bar .btn-return,
+  .action-bar .btn-reject {
+    min-height: 48px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .msg-editor,
+  .attach-preview,
+  .note-input {
+    font-size: 16px; /* evita el zoom automático de iOS */
+  }
+
+  .modal-box {
+    max-height: 92vh;
+    overflow: auto;
+  }
+}

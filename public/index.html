@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADUANA // Puente Multi-Agente + Oficina Pixel</title>
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="stylesheet" href="/aduana.css" />
+  <link rel="stylesheet" href="/ui/panels.css" />
+  <link rel="stylesheet" href="/ui/pane.css" />
+  <link rel="stylesheet" href="/ui/chrome.css" />
+  <link rel="stylesheet" href="/ui/search.css" />
+  <link rel="stylesheet" href="/ui/responsive.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>AGENT-BRIDGE</span>
+      <span class="brand-tag">ADUANA HITL</span>
+    </div>
+    <div class="topbar-controls">
+      <select class="phase-select" id="phaseSelect" aria-label="Filtrar por fase">
+        <option value="ALL">FASE: TODAS</option>
+        <option value="P0">FASE: P0</option>
+        <option value="P1">FASE: P1</option>
+        <option value="P2">FASE: P2</option>
+      </select>
+      <button type="button" class="top-btn active" data-phase="ALL">TODAS</button>
+      <button type="button" class="top-btn" data-phase="P0">P0</button>
+      <button type="button" class="top-btn" data-phase="P1">P1</button>
+      <button type="button" class="top-btn" data-phase="P2">P2</button>
+      <button type="button" class="top-btn mode-btn" id="btnAutoMode" title="Alternar MODO MANUAL / MODO AUTO">MODO: MANUAL</button>
+      <button type="button" class="top-btn ngrok-badge" id="btnNgrokUrl" hidden title="Copiar enlace remoto ngrok">NGROK: <span id="ngrokUrlText">—</span></button>
+      <button type="button" class="top-btn pixel-btn" id="btnToggleOffice">OFICINA PIXEL</button>
+      <button type="button" class="top-btn primary" id="btnNewSession">+ SESIÓN</button>
+      <button type="button" class="top-btn" id="btnSimulate">+ SIMULAR MSG</button>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <div class="status-items">
+      <span class="status-item"><span class="dot dot-blue" id="wsDot"></span>WEBSOCKET: <strong id="wsState">CONECTANDO</strong></span>
+      <span class="status-item"><span class="dot dot-green"></span>DRIVE SYNC: <strong id="driveDir">…</strong></span>
+      <span class="status-item"><span class="dot dot-yellow" id="terminalDot"></span>TERMINAL: <strong id="terminalState">WEZTERM · …</strong></span>
+      <span class="status-item"><span class="dot dot-yellow" id="triggerDot"></span>TRIGGER GMAIL NEON: <strong id="triggerState">…</strong></span>
+    </div>
+    <div class="status-actions">
+      <button type="button" class="btn-small" id="btnTrigger">PAUSAR TRIGGER</button>
+      <button type="button" class="btn-small" id="btnReload">RECARGAR</button>
+    </div>
+  </div>
+
+  <!-- BARRA DE CONMUTACIÓN (solo ≤1200px): 1 línea, sin robar ancho al inspector -->
+  <nav class="viewbar" id="viewbar" aria-label="Vista activa">
+    <div class="viewbar-split">
+      <button type="button" class="view-btn active" data-view="split">COLA + INSPECTOR</button>
+      <button type="button" class="view-btn" data-view="sessions" data-sessions-badge>SESIONES (0)</button>
+    </div>
+    <div class="viewbar-tabs">
+      <button type="button" class="view-btn" data-view="sessions" data-sessions-badge>SESIONES (0)</button>
+      <button type="button" class="view-btn" data-view="queue">COLA</button>
+      <button type="button" class="view-btn" data-view="inspector">INSPECTOR</button>
+    </div>
+  </nav>
+
+  <!-- VISTA PRINCIPAL: ADUANA -->
+  <main class="workspace" id="aduanaView" data-view="split">
+    <!-- COL 1: SESIONES -->
+    <section class="col col-sessions">
+      <div class="col-header">
+        <div class="col-header-title">
+          <span>1. SESIONES Y ROLES</span>
+          <button type="button" class="btn-small header-btn" id="btnDiscovered">DESCUBIERTAS (0)</button>
+          <button type="button" class="btn-small header-btn" id="btnArchived" title="Mostrar u ocultar sesiones archivadas">VER ARCHIVADAS</button>
+        </div>
+        <span id="sessionCount">0</span>
+        <button type="button" class="btn-small btn-close drawer-close" id="btnCloseSessions" aria-label="Cerrar sesiones">X</button>
+      </div>
+      <div id="sessionsList"></div>
+    </section>
+
+    <!-- COL 2: COLA DE MENSAJES -->
+    <section class="col col-queue">
+      <div class="col-header">
+        <span>2. COLA DE ADUANA</span>
+        <span id="queueCount">0</span>
+      </div>
+      <div class="col-subbar" id="statusTabs">
+        <button type="button" class="tab-btn active" data-status="pending">PENDIENTES</button>
+        <button type="button" class="tab-btn" data-status="approved">ENVIADOS</button>
+        <button type="button" class="tab-btn" data-status="returned">DEVUELTOS</button>
+        <button type="button" class="tab-btn" data-status="rejected">RECHAZADOS</button>
+      </div>
+      <div class="col-subbar" id="dirFilters">
+        <button type="button" class="tab-btn active" data-dir="ALL">TODOS</button>
+        <button type="button" class="tab-btn" data-dir="in">NEON→LOCAL</button>
+        <button type="button" class="tab-btn" data-dir="out">LOCAL→NEON</button>
+      </div>
+      <div class="col-subbar" id="kindFilters">
+        <button type="button" class="tab-btn active" data-kind="ALL">TODO</button>
+        <button type="button" class="tab-btn" data-kind="message.send">MESSAGE.SEND</button>
+        <button type="button" class="tab-btn" data-kind="session.spawn">SESSION.SPAWN</button>
+        <button type="button" class="tab-btn" data-kind="cmd.run">CMD.RUN</button>
+        <button type="button" class="tab-btn" data-kind="neon.relay">NEON.RELAY</button>
+      </div>
+      <div class="queue-search" id="queueSearchBar">
+        <span class="queue-search-label">BUSCAR</span>
+        <input type="search" id="queueSearch" class="queue-search-input"
+          placeholder="ID, TÍTULO, CUERPO, NOTA O RUTA..." autocomplete="off"
+          aria-label="Buscar en el historial de la aduana" />
+        <button type="button" class="queue-search-clear" id="btnClearQueueSearch" title="Limpiar búsqueda">X</button>
+      </div>
+      <div id="queueList"></div>
+    </section>
+
+    <!-- COL 3: INSPECTOR -->
+    <section class="col col-inspector">
+      <div class="col-header">
+        <span>3. INSPECTOR Y DESPACHO</span>
+        <span id="inspectorId">—</span>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </section>
+
+    <div class="drawer-backdrop" id="sessionsBackdrop"></div>
+  </main>
+
+  <!-- VISTA SECUNDARIA: OFICINA PIXEL ART (P1-02) -->
+  <section class="office-view" id="officeView">
+    <div class="office-stage-col">
+      <div class="col-header">
+        <span>OFICINA PIXEL // MOTOR P1-02 · CLIC EN UN ANIMALITO O SUBAGENTE</span>
+        <span id="officeActiveCount">0 EN LÍNEA</span>
+      </div>
+      <div class="col-subbar office-controls" id="officeControls">
+        <span class="office-controls-label">ZOOM</span>
+        <button type="button" class="tab-btn" data-zoom="1">1X</button>
+        <button type="button" class="tab-btn" data-zoom="2">2X</button>
+        <button type="button" class="tab-btn active" data-zoom="fit">AJUSTAR</button>
+        <button type="button" class="tab-btn office-pause" id="btnOfficePause">PAUSAR ANIMACIÓN</button>
+      </div>
+      <div class="office-canvas-wrap">
+        <canvas id="officeCanvas" width="768" height="336"></canvas>
+      </div>
+      <div class="office-legend">
+        <span><span class="dot dot-green"></span>TECLEANDO / EJECUTANDO</span>
+        <span><span class="dot dot-blue"></span>LEYENDO</span>
+        <span><span class="dot dot-yellow"></span>ESPERANDO ADUANA (!)</span>
+        <span><span class="dot dot-blue"></span>ORQUESTANDO EN MANDO</span>
+        <span><span class="dot dot-white"></span>INACTIVA (CAFÉ)</span>
+        <span><strong>TIP:</strong> los subagentes entran por el acceso y se paran junto al escritorio de su jefe.</span>
+      </div>
+    </div>
+    <aside class="office-inspector">
+      <div class="col-header">
+        <span>FICHA EN VIVO</span>
+        <span id="officeSelectedTag">—</span>
+      </div>
+      <div class="office-detail-body" id="officeDetailBody"></div>
+    </aside>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL NUEVA SESION -->
+  <div class="modal-backdrop" id="sessionModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>REGISTRAR / LANZAR SESIÓN</span>
+        <button type="button" class="btn-small btn-close" id="btnCloseModal">X</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="field-label">ID Sesión</div>
+          <input type="text" id="newSessId" placeholder="EJ. OPENCODE-P0" />
+        </div>
+        <div>
+          <div class="field-label">Motor / CLI</div>
+          <select id="newSessTool"></select>
+        </div>
+        <div>
+          <div class="field-label">Model ID (exacto de CLI)</div>
+          <select id="newSessModel"></select>
+        </div>
+        <div>
+          <div class="field-label">Rol manual</div>
+          <select id="newSessRole"></select>
+        </div>
+      </div>
+      <div id="customModelWrap" class="custom-model">
+        <div class="field-label">Model ID escrito a mano</div>
+        <input type="text" id="newSessModelCustom" placeholder="EJ. grok-4.7-xhigh" />
+      </div>
+      <div>
+        <div class="field-label">Effort del modelo</div>
+        <select id="newSessEffort" class="full-input"></select>
+      </div>
+      <div class="helper-note">
+        <strong>Nota:</strong> se registra la sesión habilitada en <strong>/api/sessions</strong>. Las órdenes <strong>session.spawn</strong> aprobadas en la aduana lanzan WezTerm real.
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="field-label">Avatar Oficina Pixel</div>
+          <select id="newSessAnimal"></select>
+        </div>
+        <div>
+          <div class="field-label">Fase</div>
+          <select id="newSessPhase"></select>
+        </div>
+        <div>
+          <div class="field-label">Estado inicial</div>
+          <select id="newSessState"></select>
+        </div>
+        <div>
+          <div class="field-label">Terminal</div>
+          <input type="text" id="newSessTerminal" value="WezTerm nueva (viva)" />
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Ruta de repositorio (Windows)</div>
+        <input type="text" id="newSessRepo" class="full-input" />
+      </div>
+      <div>
+        <div class="field-label">Actividad / título</div>
+        <input type="text" id="newSessActivity" class="full-input" placeholder="EJ. Esperando brief del lote" />
+      </div>
+      <div>
+        <div class="field-label">Comando CLI que se lanzaría en WezTerm</div>
+        <div class="cmd-preview" id="cmdPreview">opencode --model opencode-go/deepseek-v4.1-flash</div>
+      </div>
+      <button type="button" id="btnCreateSession" class="btn-approve full-btn">AGREGAR SESIÓN</button>
+    </div>
+  </div>
+
+  <!-- MODAL INSPECTOR DE PANE EN VIVO (P3-08) -->
+  <div class="modal-backdrop" id="paneModal">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span>PANE EN VIVO · <span id="paneSessionId">—</span></span>
+        <button type="button" class="btn-small btn-close" id="btnClosePane">X</button>
+      </div>
+      <div class="pane-toolbar">
+        <button type="button" class="btn-small" id="btnPaneRefresh">REFRESCAR</button>
+        <button type="button" class="btn-small pane-key" data-pane-action="up" aria-label="Flecha arriba">↑</button>
+        <button type="button" class="btn-small pane-key" data-pane-action="down" aria-label="Flecha abajo">↓</button>
+        <button type="button" class="btn-small pane-key" data-pane-action="left" aria-label="Flecha izquierda">←</button>
+        <button type="button" class="btn-small pane-key" data-pane-action="right" aria-label="Flecha derecha">→</button>
+        <button type="button" class="btn-small pane-key" data-pane-action="esc">ESC</button>
+        <button type="button" class="btn-small" data-pane-action="enter">ENTER</button>
+        <button type="button" class="btn-small" data-pane-action="yes">Y+ENTER</button>
+        <button type="button" class="btn-small" data-pane-action="no">N+ENTER</button>
+        <button type="button" class="btn-small btn-reject" data-pane-action="ctrl_c">CTRL+C</button>
+      </div>
+      <pre class="pane-console" id="paneText">—</pre>
+      <div class="pane-status" id="paneStatus">SIN LEER</div>
+      <div class="pane-input-row">
+        <input type="text" id="paneInput" maxlength="200" placeholder="Texto corto para el pane (máx. 200 chars)" autocomplete="off" />
+        <button type="button" class="btn-small" id="btnPaneSend">ENVIAR</button>
+      </div>
+      <div class="helper-note">
+        ↑/↓ mueven el selector en TUIs interactivas; ←/→ y ESC también se envían crudos.
+        ENTER manda <strong>\r</strong>; Y+ENTER / N+ENTER responden a prompts de confianza; CTRL+C interrumpe.
+        ENVIAR escribe el texto y luego Enter.
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DESCUBIERTAS -->
+  <div class="modal-backdrop" id="discoveredModal">
+    <div class="modal-box modal-wide">
+      <div class="modal-header">
+        <span>SESIONES DESCUBIERTAS EN DISCO</span>
+        <button type="button" class="btn-small btn-close" id="btnCloseDiscovered">X</button>
+      </div>
+      <div class="helper-note">
+        Los chats auto-descubiertos entran apagados para no saturar el tablero. Habilita solo los que vas a usar en este lote.
+      </div>
+      <div>
+        <div class="field-label">Filtrar por proyecto / repo / motor</div>
+        <input type="text" id="discoveredFilter" class="full-input" placeholder="EJ. bridge-agentes, C:\Users\<usuario>\Proyectos, OpenCode..." />
+      </div>
+      <div id="discoveredList" class="discovered-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ADJUNTO -->
+  <div class="modal-backdrop" id="attachModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>AGREGAR ARCHIVO DE TEXTO AL MENSAJE</span>
+        <button type="button" class="btn-small btn-close" id="btnCloseAttach">X</button>
+      </div>
+      <div>
+        <div class="field-label">Ruta relativa en el repo</div>
+        <input type="text" id="newAttachPath" class="full-input" placeholder="EJ. docs/contrato.json" />
+      </div>
+      <div>
+        <div class="field-label">Contenido de texto</div>
+        <textarea id="newAttachContent" class="attach-preview" placeholder="Pega aquí el resumen, brief o JSON..."></textarea>
+      </div>
+      <button type="button" id="btnSaveAttach" class="btn-approve full-btn">ADJUNTAR AL MENSAJE</button>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

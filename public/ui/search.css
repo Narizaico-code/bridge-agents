@@ -1,0 +1,42 @@
+/* BÚSQUEDA EN HISTORIAL (COL 2) — misma estética 90° que aduana.css. */
+.queue-search {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid #000000;
+  background: #FFFFFF;
+}
+
+.queue-search-label {
+  display: flex;
+  align-items: center;
+  padding: 7px 8px;
+  background: #000000;
+  color: #FFFFFF;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.queue-search-input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 8px;
+  border: none;
+  border-right: 1px solid #000000;
+  font-size: 11px;
+}
+
+.queue-search-clear {
+  padding: 7px 10px;
+  border: none;
+  border-left: 1px solid #000000;
+  background: #FFFFFF;
+  color: #000000;
+  font-size: 11px;
+}
+
+.queue-search-clear:hover {
+  background: var(--yellow);
+  color: #000000;
+}

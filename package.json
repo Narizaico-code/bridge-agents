@@ -1,0 +1,54 @@
+{
+  "name": "bridge-agents",
+  "version": "0.1.0",
+  "description": "Human-in-the-loop bridge between cloud Gemini sessions (Google Drive + Gmail) and local CLI coding agents, with a human approval Aduana, MCP server, and project relays.",
+  "keywords": [
+    "ai-agents",
+    "agent-orchestration",
+    "human-in-the-loop",
+    "hitl",
+    "mcp",
+    "model-context-protocol",
+    "gemini",
+    "google-drive",
+    "gmail",
+    "cli",
+    "wezterm",
+    "bridge-agents"
+  ],
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "bridge-agents": "./bin/bridge-agents.js"
+  },
+  "files": [
+    "bin/",
+    "configs/",
+    "docs/gemini-skill/",
+    "helpers/",
+    "mcp/",
+    "middlewares/",
+    "public/",
+    "scripts/",
+    "src/",
+    "index.js",
+    ".env.example",
+    "README.md",
+    "LICENSE*"
+  ],
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node --test",
+    "mcp": "node mcp/server.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "ws": "^8.18.3"
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "OpenCode Go": [
+    {
+      "id": "opencode-go/minimax-m4",
+      "label": "opencode-go/minimax-m4 (Frontend / UI)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/kimi-k3.1-pro",
+      "label": "opencode-go/kimi-k3.1-pro (Juez / Refactor)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/glm-5.4",
+      "label": "opencode-go/glm-5.4 (Visión / Razonamiento)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/deepseek-v4.1-flash",
+      "label": "opencode-go/deepseek-v4.1-flash (Lotes medianos)",
+      "efforts": ["high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/muse-ember-1.1",
+      "label": "opencode-go/muse-ember-1.1 (Juez alterno)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "max"
+    },
+    {
+      "id": "opencode-go/glm-5.3",
+      "label": "opencode-go/glm-5.3 (Volumen diario $200)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/claude-haiku-5.5",
+      "label": "opencode-go/claude-haiku-5.5 (Explorador)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/qwen3.8-flash",
+      "label": "opencode-go/qwen3.8-flash (Subagente rápido)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": ""
+    },
+    {
+      "id": "opencode-go/hy4-flash",
+      "label": "opencode-go/hy4-flash (Mecánico masivo)",
+      "efforts": ["", "low", "high"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/beam-contributor",
+      "label": "opencode-go/beam-contributor (∞ Boilerplate)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": ""
+    },
+    {
+      "id": "opencode-go/iceman-contributor-free",
+      "label": "opencode-go/iceman-contributor-free (∞ Pruebas)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": ""
+    },
+    {
+      "id": "opencode-go/muse-spark-1.3-contributor",
+      "label": "opencode-go/muse-spark-1.3-contributor (Juez / Razonamiento Go)",
+      "efforts": ["low", "medium", "high", "xhigh"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/subq-savant-1.4-free",
+      "label": "opencode-go/subq-savant-1.4-free (Exploracion ultrarrapida)",
+      "efforts": ["", "low", "medium", "high"],
+      "defaultEffort": ""
+    }
+  ],
+  "Grok Build": [
+    {
+      "id": "grok-4.7-xhigh",
+      "label": "grok-4.7-xhigh (Lotes mecánicos / Backend)",
+      "efforts": ["xhigh"],
+      "defaultEffort": "xhigh"
+    },
+    {
+      "id": "grok-4.7",
+      "label": "grok-4.7 (Estándar rápido)",
+      "efforts": ["", "low", "medium", "high", "xhigh"],
+      "defaultEffort": "high"
+    }
+  ],
+  "Claude Code": [
+    {
+      "id": "claude-sonnet-5-6",
+      "label": "claude-sonnet-5-6 (Jefe PX / Medio-Alto)",
+      "efforts": ["", "low", "medium", "high"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "claude-opus-5-6",
+      "label": "claude-opus-5-6 (Extra arquitectura / Crítico)",
+      "efforts": ["", "low", "medium", "high"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "claude-haiku-5-5",
+      "label": "claude-haiku-5-5 (Explorador)",
+      "efforts": ["", "low", "medium", "high", "max"],
+      "defaultEffort": "high"
+    }
+  ],
+  "Antigravity CLI": [
+    {
+      "id": "gemini-4-neon-high",
+      "label": "gemini-4-neon-high (Gemini 4 Neon high)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-neon-xhigh",
+      "label": "gemini-4-neon-xhigh (Gemini 4 Neon xhigh)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-neon-medium",
+      "label": "gemini-4-neon-medium (Gemini 4 Neon medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-neon-low",
+      "label": "gemini-4-neon-low (Gemini 4 Neon low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-carbon-high",
+      "label": "gemini-4-carbon-high (Gemini 4 Carbon high)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-carbon-medium",
+      "label": "gemini-4-carbon-medium (Gemini 4 Carbon medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-4-carbon-low",
+      "label": "gemini-4-carbon-low (Gemini 4 Carbon low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-xhigh",
+      "label": "gemini-helium-xhigh (Gemini Helium xhigh)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-high",
+      "label": "gemini-helium-high (Gemini Helium high)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-medium",
+      "label": "gemini-helium-medium (Gemini Helium medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-minimal",
+      "label": "gemini-helium-minimal (Gemini Helium minimal)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-low",
+      "label": "gemini-helium-low (Gemini Helium low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-opus-5-6-high",
+      "label": "claude-opus-5-6-high (Claude Opus 5.6 high)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-opus-5-6-medium",
+      "label": "claude-opus-5-6-medium (Claude Opus 5.6 medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-opus-5-6-low",
+      "label": "claude-opus-5-6-low (Claude Opus 5.6 low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-sonnet-5-6-high",
+      "label": "claude-sonnet-5-6-high (Claude Sonnet 5.6 high)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-sonnet-5-6-medium",
+      "label": "claude-sonnet-5-6-medium (Claude Sonnet 5.6 medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "claude-sonnet-5-6-low",
+      "label": "claude-sonnet-5-6-low (Claude Sonnet 5.6 low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-pro-orchestrator-neon",
+      "label": "gemini-pro-orchestrator-neon (Orquestador Neon)",
+      "efforts": ["", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-pro-orchestrator",
+      "label": "gemini-pro-orchestrator (Orquestador Carbon)",
+      "efforts": ["", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-pro-orchestrator-argon",
+      "label": "gemini-pro-orchestrator-argon (Orquestador Argon)",
+      "efforts": ["", "low", "medium", "high", "xhigh", "max"],
+      "defaultEffort": ""
+    }
+  ],
+  "Cursor": [
+    {
+      "id": "gpt-6.3-astra-low",
+      "label": "gpt-6.3-astra-low (GPT 6.3 Astra Low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gpt-6.3-astra-medium",
+      "label": "gpt-6.3-astra-medium (GPT 6.3 Astra Medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gpt-6.3-astra-high",
+      "label": "gpt-6.3-astra-high (GPT 6.3 Astra High)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gpt-6.3-astra-xhigh",
+      "label": "gpt-6.3-astra-xhigh (GPT 6.3 Astra XHigh)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gpt-6.3-astra-max",
+      "label": "gpt-6.3-astra-max (GPT 6.3 Astra Max)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-minimal",
+      "label": "gemini-helium-minimal (Gemini Helium Minimal)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-low",
+      "label": "gemini-helium-low (Gemini Helium Low)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-medium",
+      "label": "gemini-helium-medium (Gemini Helium Medium)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-high",
+      "label": "gemini-helium-high (Gemini Helium High)",
+      "efforts": [""],
+      "defaultEffort": ""
+    },
+    {
+      "id": "gemini-helium-xhigh",
+      "label": "gemini-helium-xhigh (Gemini Helium XHigh)",
+      "efforts": [""],
+      "defaultEffort": ""
+    }
+  ],
+  "Gemini Neon": [
+    {
+      "id": "gemini-4-neon",
+      "label": "gemini-4-neon (Orquestador Superior)",
+      "efforts": [""],
+      "defaultEffort": ""
+    }
+  ],
+  "OpenCode": [],
+  "Gemini": []
+}

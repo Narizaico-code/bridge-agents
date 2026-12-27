@@ -1,0 +1,350 @@
+/* ADUANA 90° — base, barra superior, barra de estado y rejilla de columnas.
+   Cero border-radius, cero degradados, cero sombras.
+   Paleta cerrada: #FFFFFF #000000 #0044FF #6E00FF #FFE600 #00C853 #E60000
+   Componentes: /ui/panels.css · /ui/chrome.css · /ui/search.css
+   Media pantalla y pestañas: /ui/responsive.css (se carga último) */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+:root {
+  --bg: #FFFFFF;
+  --fg: #000000;
+  --border: #000000;
+  --blue: #0044FF;
+  --purple: #6E00FF;
+  --yellow: #FFE600;
+  --green: #00C853;
+  --red: #E60000;
+  --font: 'Monaco', 'Cascadia Mono', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 6px 10px;
+}
+
+button:hover {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+
+input:disabled, select:disabled, textarea:disabled, button:disabled {
+  background: #FFFFFF;
+  color: #000000;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* TOP BAR */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #000000;
+  color: #FFFFFF;
+  padding: 10px 14px;
+  border-bottom: 2px solid #000000;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  background: var(--yellow);
+  color: #000000;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.topbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.top-btn {
+  background: #FFFFFF;
+  color: #000000;
+  border: 2px solid #FFFFFF;
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.top-btn:hover {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #000000;
+}
+
+.top-btn.active {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #000000;
+}
+
+.top-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #FFFFFF;
+}
+
+.top-btn.primary:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #000000;
+}
+
+.top-btn.pixel-btn {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #FFFFFF;
+}
+
+.top-btn.pixel-btn:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #000000;
+}
+
+/* MODO MANUAL / AUTO: cuadrado 90°, rojo llamativo cuando AUTO está activo. */
+.top-btn.mode-btn {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #000000;
+  font-weight: 700;
+}
+
+.top-btn.mode-btn.auto {
+  background: var(--red);
+  border-color: var(--red);
+  color: #FFFFFF;
+}
+
+.top-btn.mode-btn.auto:hover {
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #000000;
+}
+
+.top-btn.pixel-btn.active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #000000;
+}
+
+/* SELECT COMPACTO DE FASE (solo aparece en <= 1150px, ver responsive.css) */
+.phase-select {
+  display: none;
+  background: var(--yellow);
+  color: #000000;
+  border: 2px solid #FFFFFF;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  max-width: 150px;
+}
+
+/* STATUS STRIP */
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #FFFFFF;
+  border-bottom: 2px solid #000000;
+  padding: 6px 14px;
+  font-size: 11px;
+}
+
+.status-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.status-item strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  vertical-align: middle;
+  border: 1px solid #000000;
+}
+
+.dot-green { background: var(--green); }
+.dot-yellow { background: var(--yellow); }
+.dot-blue { background: var(--blue); }
+.dot-red { background: var(--red); }
+.dot-white { background: #FFFFFF; }
+
+/* MAIN 3-COLUMN GRID (SIN TARJETAS DENTRO DE TARJETAS) */
+.workspace {
+  display: grid;
+  grid-template-columns: 290px 340px minmax(0, 1fr);
+  min-height: calc(100vh - 82px);
+  width: 100%;
+}
+
+.workspace.hidden {
+  display: none;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid #000000;
+  min-width: 0;
+}
+
+.col:last-child {
+  border-right: none;
+}
+
+.col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #000000;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #000000;
+}
+
+.col-header > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.col-header-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.col-header .header-btn {
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #FFFFFF;
+  text-transform: uppercase;
+}
+
+/* Botón de cierre del drawer de sesiones: solo visible en media pantalla. */
+.drawer-close {
+  display: none;
+}
+
+.col-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  border-bottom: 2px solid #000000;
+  background: var(--bg);
+}
+
+.tab-btn {
+  flex: 1;
+  border: none;
+  border-right: 1px solid #000000;
+  padding: 7px 6px;
+  font-size: 11px;
+  background: var(--bg);
+  color: #000000;
+}
+
+.tab-btn:last-child {
+  border-right: none;
+}
+
+.tab-btn:hover {
+  background: var(--yellow);
+  color: #000000;
+}
+
+.tab-btn.active {
+  background: #000000;
+  color: #FFFFFF;
+}
+
+.btn-small { padding: 3px 7px; font-size: 10px; border-width: 1px; }
+.btn-close { background: var(--red); color: #FFFFFF; border-color: #FFFFFF; }
+.btn-close:hover { background: #FFFFFF; color: #000000; border-color: #FFFFFF; }

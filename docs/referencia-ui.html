@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADUANA // Puente Multi-Agente + Oficina Pixel</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background-image: none !important;
+    }
+
+    :root {
+      --bg: #FFFFFF;
+      --fg: #000000;
+      --muted: #F2F2F2;
+      --border: #000000;
+      --blue: #0044FF;
+      --purple: #6E00FF;
+      --yellow: #FFE600;
+      --green: #00C853;
+      --red: #E60000;
+      --font: 'Monaco', 'Cascadia Mono', 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    button, input, select, textarea {
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--fg);
+      background: var(--bg);
+      border: 2px solid var(--border);
+      outline: none;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 6px 10px;
+    }
+
+    button:hover {
+      filter: brightness(0.92);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: -2px;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #000000;
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-bottom: 2px solid #000000;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+    }
+
+    .brand-tag {
+      background: var(--yellow);
+      color: #000000;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-btn {
+      background: #FFFFFF;
+      color: #000000;
+      border: 2px solid #FFFFFF;
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .top-btn.active {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #000000;
+    }
+
+    .top-btn.primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+
+    .top-btn.pixel-btn {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #FFFFFF;
+    }
+
+    .top-btn.pixel-btn.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #000000;
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--muted);
+      border-bottom: 2px solid #000000;
+      padding: 6px 14px;
+      font-size: 11px;
+    }
+
+    .status-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 5px;
+      vertical-align: middle;
+      border: 1px solid #000000;
+    }
+
+    .dot-green { background: var(--green); }
+    .dot-yellow { background: var(--yellow); }
+    .dot-blue { background: var(--blue); }
+
+    /* MAIN 3-COLUMN GRID (NO CARDS INSIDE CARDS) */
+    .workspace {
+      display: grid;
+      grid-template-columns: 270px 330px 1fr;
+      min-height: calc(100vh - 82px);
+      width: 100%;
+    }
+
+    .workspace.hidden {
+      display: none;
+    }
+
+    /* PIXEL OFFICE VIEW */
+    .office-view {
+      display: none;
+      grid-template-columns: 1fr 340px;
+      min-height: calc(100vh - 82px);
+      width: 100%;
+    }
+
+    .office-view.open {
+      display: grid;
+    }
+
+    .office-stage-col {
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #000000;
+      background: #111111;
+    }
+
+    .office-canvas-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow: auto;
+      background: #1A1A1A;
+    }
+
+    #officeCanvas {
+      border: 3px solid #000000;
+      background: #F4EFE6;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .office-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 14px;
+      background: #FFFFFF;
+      border-top: 2px solid #000000;
+      font-size: 11px;
+    }
+
+    .office-inspector {
+      display: flex;
+      flex-direction: column;
+      background: #FFFFFF;
+    }
+
+    .office-detail-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000000;
+      font-size: 11px;
+    }
+
+    .kv-table td {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    .kv-table td:first-child {
+      width: 98px;
+      background: #000000;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      border-right: 2px solid #000000;
+      min-width: 0;
+    }
+
+    .col:last-child {
+      border-right: none;
+    }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: #000000;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 2px solid #000000;
+    }
+
+    .col-subbar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #000000;
+      background: var(--bg);
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-right: 1px solid #000000;
+      padding: 7px 6px;
+      font-size: 11px;
+      background: var(--bg);
+      color: #000000;
+    }
+
+    .tab-btn:last-child {
+      border-right: none;
+    }
+
+    .tab-btn.active {
+      background: #000000;
+      color: #FFFFFF;
+    }
+
+    /* SESSIONS LIST */
+    .session-row {
+      padding: 10px;
+      border-bottom: 1px solid #000000;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+
+    .session-row:hover {
+      background: #F4F6FF;
+    }
+
+    .session-row.selected {
+      background: var(--yellow);
+    }
+
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .session-id {
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid #000000;
+    }
+
+    .tag-blue { background: var(--blue); color: #FFFFFF; }
+    .tag-purple { background: var(--purple); color: #FFFFFF; }
+    .tag-green { background: var(--green); color: #000000; }
+    .tag-yellow { background: var(--yellow); color: #000000; }
+    .tag-red { background: var(--red); color: #FFFFFF; }
+    .tag-black { background: #000000; color: #FFFFFF; }
+    .tag-white { background: #FFFFFF; color: #000000; }
+
+    .session-meta {
+      font-size: 11px;
+      color: #222222;
+      word-break: break-all;
+    }
+
+    .session-role-edit {
+      margin-top: 6px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .session-role-edit select {
+      flex: 1;
+      padding: 3px 4px;
+      font-size: 11px;
+      border: 1px solid #000000;
+    }
+
+    /* QUEUE LIST */
+    .queue-row {
+      padding: 10px 10px 10px 12px;
+      border-bottom: 1px solid #000000;
+      border-left: 6px solid #000000;
+      cursor: pointer;
+      background: #FFFFFF;
+    }
+
+    .queue-row.dir-in { border-left-color: var(--blue); }
+    .queue-row.dir-out { border-left-color: var(--purple); }
+    .queue-row.dir-local { border-left-color: var(--green); }
+
+    .queue-row:hover {
+      background: #F5F5F5;
+    }
+
+    .queue-row.active {
+      background: #000000;
+      color: #FFFFFF;
+    }
+
+    .queue-row.active .queue-meta {
+      color: #DDDDDD;
+    }
+
+    .queue-route {
+      font-weight: 700;
+      font-size: 11px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .queue-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .queue-meta {
+      font-size: 10px;
+      color: #333333;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    /* INSPECTOR */
+    .inspector-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .route-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid #000000;
+      background: var(--muted);
+    }
+
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .msg-editor {
+      width: 100%;
+      min-height: 140px;
+      padding: 8px;
+      resize: vertical;
+      line-height: 1.45;
+      background: #FFFFFF;
+    }
+
+    .attach-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000000;
+      font-size: 11px;
+    }
+
+    .attach-table th, .attach-table td {
+      border: 1px solid #000000;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .attach-table th {
+      background: #000000;
+      color: #FFFFFF;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+
+    .attach-preview {
+      width: 100%;
+      min-height: 100px;
+      padding: 8px;
+      background: #FAFAFA;
+      border: 2px solid #000000;
+      resize: vertical;
+      font-size: 11px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 2px solid #000000;
+      background: #FFFFFF;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: #000000;
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 7px 8px;
+    }
+
+    .action-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .btn-approve { background: var(--green); color: #000000; padding: 11px 8px; }
+    .btn-return { background: var(--yellow); color: #000000; padding: 11px 8px; }
+    .btn-reject { background: var(--red); color: #FFFFFF; padding: 11px 8px; }
+    .btn-small { padding: 3px 7px; font-size: 10px; border-width: 1px; }
+
+    .empty-state {
+      padding: 24px 14px;
+      font-size: 12px;
+      color: #333333;
+      border-bottom: 1px solid #000000;
+    }
+
+    .cmd-preview {
+      background: #000000;
+      color: #00C853;
+      padding: 8px;
+      font-size: 11px;
+      border: 2px solid #000000;
+      word-break: break-all;
+    }
+
+    /* TOAST & MODAL */
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #000000;
+      color: #FFFFFF;
+      border: 2px solid var(--yellow);
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 100;
+      display: none;
+      max-width: 420px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border: 3px solid #000000;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #000000;
+      color: #FFFFFF;
+      padding: 8px 10px;
+      margin: -14px -14px 4px -14px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .form-grid input, .form-grid select {
+      width: 100%;
+      padding: 6px;
+    }
+
+    .helper-note {
+      font-size: 11px;
+      background: var(--muted);
+      border: 1px solid #000000;
+      padding: 6px 8px;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 240px 1fr;
+      }
+      .col:nth-child(3) {
+        grid-column: 1 / -1;
+        border-top: 2px solid #000000;
+      }
+      .office-view.open {
+        grid-template-columns: 1fr;
+      }
+      .office-stage-col {
+        border-right: none;
+        border-bottom: 2px solid #000000;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .col {
+        border-right: none;
+        border-bottom: 2px solid #000000;
+      }
+      .action-bar {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span>AGENT-BRIDGE</span>
+      <span class="brand-tag">ADUANA HITL</span>
+    </div>
+    <div class="topbar-controls">
+      <button type="button" class="top-btn active" data-phase="ALL">TODAS</button>
+      <button type="button" class="top-btn" data-phase="P0">P0</button>
+      <button type="button" class="top-btn" data-phase="P1">P1</button>
+      <button type="button" class="top-btn" data-phase="P2">P2</button>
+      <button type="button" class="top-btn pixel-btn" id="btnToggleOffice">OFICINA PIXEL</button>
+      <button type="button" class="top-btn primary" id="btnNewSession">+ SESIÓN</button>
+      <button type="button" class="top-btn" id="btnSimulate">+ SIMULAR MSG</button>
+    </div>
+  </header>
+
+  <div class="status-strip">
+    <div class="status-items">
+      <span><span class="dot dot-green"></span>DRIVE SYNC: <strong>C:\Users\<TU_USUARIO>\GoogleDrive\bridge\</strong></span>
+      <span><span class="dot dot-blue"></span>TRIGGER GMAIL NEON: <strong id="triggerState">ACTIVO [BRIDGE-P2]</strong></span>
+      <span><span class="dot dot-yellow"></span>TERMINAL: <strong>WEZTERM VIVA</strong></span>
+    </div>
+    <button type="button" class="btn-small" id="btnToggleTrigger">PAUSAR TRIGGER</button>
+  </div>
+
+  <!-- VISTA PRINCIPAL: ADUANA -->
+  <main class="workspace" id="aduanaView">
+    <!-- COL 1: SESIONES -->
+    <section class="col">
+      <div class="col-header">
+        <span>1. SESIONES Y ROLES</span>
+        <span id="sessionCount">5</span>
+      </div>
+      <div id="sessionsList"></div>
+    </section>
+
+    <!-- COL 2: COLA DE MENSAJES -->
+    <section class="col">
+      <div class="col-header">
+        <span>2. COLA DE ADUANA</span>
+        <span id="queueCount">3</span>
+      </div>
+      <div class="col-subbar" id="statusTabs">
+        <button type="button" class="tab-btn active" data-status="pending">PENDIENTES</button>
+        <button type="button" class="tab-btn" data-status="approved">ENVIADOS</button>
+        <button type="button" class="tab-btn" data-status="returned">DEVUELTOS</button>
+      </div>
+      <div class="col-subbar" id="dirFilters">
+        <button type="button" class="tab-btn active" data-dir="ALL">TODOS</button>
+        <button type="button" class="tab-btn" data-dir="in">NEON→LOCAL</button>
+        <button type="button" class="tab-btn" data-dir="out">LOCAL→NEON</button>
+      </div>
+      <div id="queueList"></div>
+    </section>
+
+    <!-- COL 3: INSPECTOR -->
+    <section class="col">
+      <div class="col-header">
+        <span>3. INSPECTOR Y DESPACHO</span>
+        <span id="inspectorId">—</span>
+      </div>
+      <div class="inspector-body" id="inspectorBody"></div>
+    </section>
+  </main>
+
+  <!-- VISTA SECUNDARIA: OFICINA PIXEL ART -->
+  <section class="office-view" id="officeView">
+    <div class="office-stage-col">
+      <div class="col-header">
+        <span>OFICINA PIXEL // CLIC EN CUALQUIER ANIMALITO PARA INSPECCIONAR</span>
+        <span id="officeActiveCount">5 EN LÍNEA</span>
+      </div>
+      <div class="office-canvas-wrap">
+        <canvas id="officeCanvas" width="760" height="440"></canvas>
+      </div>
+      <div class="office-legend">
+        <span><span class="dot dot-green"></span>TRABAJANDO</span>
+        <span><span class="dot dot-yellow"></span>ESPERANDO ADUANA (!)</span>
+        <span><span class="dot dot-blue"></span>ORQUESTANDO EN NUBE</span>
+        <span><strong>TIP:</strong> Toca un personaje para ver su modelo CLI, tarea actual y saltar a sus mensajes.</span>
+      </div>
+    </div>
+    <aside class="office-inspector">
+      <div class="col-header">
+        <span>FICHA DEL AGENTE</span>
+        <span id="officeSelectedTag">—</span>
+      </div>
+      <div class="office-detail-body" id="officeDetailBody"></div>
+    </aside>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- MODAL NUEVA SESION -->
+  <div class="modal-backdrop" id="sessionModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>REGISTRAR / LANZAR SESIÓN</span>
+        <button type="button" class="btn-small" id="btnCloseModal" style="background:#E60000;color:#FFF;border-color:#FFF;">X</button>
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="field-label">ID Sesión</div>
+          <input type="text" id="newSessId" placeholder="EJ. OPENCODE-P0" />
+        </div>
+        <div>
+          <div class="field-label">Motor / CLI</div>
+          <select id="newSessTool">
+            <option value="OpenCode Go">OpenCode CLI</option>
+            <option value="Grok Build">Grok Build CLI</option>
+            <option value="Claude Code">Claude Code CLI</option>
+            <option value="Gemini Neon">Gemini Neon</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Model ID (exacto de CLI)</div>
+          <select id="newSessModel"></select>
+        </div>
+        <div>
+          <div class="field-label">Rol manual</div>
+          <select id="newSessRole">
+            <option value="JEFE">JEFE PX</option>
+            <option value="EXTRA">EXTRA IMPREVISTO</option>
+            <option value="ORQUESTADOR">ORQUESTADOR</option>
+            <option value="EJECUTOR">EJECUTOR (manual)</option>
+            <option value="JUEZ">JUEZ (manual)</option>
+          </select>
+        </div>
+      </div>
+      <div class="helper-note">
+        <strong>Nota:</strong> Normalmente los <strong>JEFES</strong> lanzan a sus ejecutores y jueces automáticamente; aquí se registran jefes, sesiones extra o sesiones desechables manuales.
+      </div>
+      <div class="form-grid">
+        <div>
+          <div class="field-label">Avatar Oficina Pixel</div>
+          <select id="newSessAnimal">
+            <option value="cat">Gato</option>
+            <option value="fox">Zorro</option>
+            <option value="frog">Rana</option>
+            <option value="owl">Búho</option>
+            <option value="dog">Perro</option>
+            <option value="bot">Robot Subagente</option>
+          </select>
+        </div>
+        <div>
+          <div class="field-label">Fase</div>
+          <select id="newSessPhase">
+            <option value="P0" selected>P0</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="field-label">Ruta de repositorio (Windows)</div>
+        <input type="text" id="newSessRepo" value="C:\Users\<TU_USUARIO>\Proyectos\bridge-agentes" style="width:100%;padding:6px;" />
+      </div>
+      <div>
+        <div class="field-label">Comando CLI que se lanzará en WezTerm</div>
+        <div class="cmd-preview" id="cmdPreview">opencode --model opencode-go/deepseek-v4.1-flash</div>
+      </div>
+      <button type="button" id="btnCreateSession" class="btn-approve" style="width:100%;">AGREGAR Y LANZAR SESIÓN</button>
+    </div>
+  </div>
+
+  <!-- MODAL ADJUNTO -->
+  <div class="modal-backdrop" id="attachModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>AGREGAR ARCHIVO DE TEXTO AL MENSAJE</span>
+        <button type="button" class="btn-small" id="btnCloseAttach" style="background:#E60000;color:#FFF;border-color:#FFF;">X</button>
+      </div>
+      <div>
+        <div class="field-label">Ruta relativa en el repo</div>
+        <input type="text" id="newAttachPath" placeholder="EJ. docs/contrato.json" style="width:100%;padding:6px;" />
+      </div>
+      <div>
+        <div class="field-label">Contenido de texto</div>
+        <textarea id="newAttachContent" class="attach-preview" placeholder="Pega aquí el resumen, brief o JSON..."></textarea>
+      </div>
+      <button type="button" id="btnSaveAttach" class="btn-approve" style="width:100%;">ADJUNTAR AL MENSAJE</button>
+    </div>
+  </div>
+
+  <script>
+    const MODEL_CATALOG = {
+      'OpenCode Go': [
+        { id: 'opencode-go/minimax-m4', label: 'opencode-go/minimax-m4 (Frontend / UI)' },
+        { id: 'opencode-go/kimi-k3.1-pro', label: 'opencode-go/kimi-k3.1-pro (Juez / Refactor)' },
+        { id: 'opencode-go/glm-5.4', label: 'opencode-go/glm-5.4 (Visión / Razonamiento)' },
+        { id: 'opencode-go/deepseek-v4.1-flash', label: 'opencode-go/deepseek-v4.1-flash (Lotes medianos)' },
+        { id: 'opencode-go/glm-5.3', label: 'opencode-go/glm-5.3 (Volumen diario $200)' },
+        { id: 'opencode-go/claude-haiku-5.5', label: 'opencode-go/claude-haiku-5.5 (Explorador)' },
+        { id: 'opencode-go/qwen3.8-flash', label: 'opencode-go/qwen3.8-flash (Subagente rápido)' },
+        { id: 'opencode-go/hy4-flash', label: 'opencode-go/hy4-flash (Mecánico masivo)' },
+        { id: 'opencode-go/beam-contributor', label: 'opencode-go/beam-contributor (∞ Boilerplate)' },
+        { id: 'opencode-go/iceman-contributor-free', label: 'opencode-go/iceman-contributor-free (∞ Pruebas)' }
+      ],
+      'Grok Build': [
+        { id: 'grok-4.7-xhigh', label: 'grok-4.7-xhigh (Lotes mecánicos / Backend)' },
+        { id: 'grok-4.7', label: 'grok-4.7 (Estándar rápido)' }
+      ],
+      'Claude Code': [
+        { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5 (Jefe PX / Medio-Alto)' },
+        { id: 'claude-opus-5-5', label: 'claude-opus-5-5 (Extra arquitectura / Crítico)' },
+        { id: 'claude-haiku-5-5', label: 'claude-haiku-5-5 (Explorador)' }
+      ],
+      'Gemini Neon': [
+        { id: 'gemini-4-neon', label: 'gemini-4-neon (Orquestador Superior)' }
+      ]
+    };
+
+    const state = {
+      viewMode: 'aduana',
+      phaseFilter: 'ALL',
+      statusTab: 'pending',
+      dirFilter: 'ALL',
+      selectedSessionId: null,
+      officeSelectedId: 'CLAUDE-P2',
+      selectedMsgId: 'MSG-041',
+      selectedAttachIdx: 0,
+      triggerActive: true,
+      sessions: [
+        {
+          id: 'NEON-ORQ',
+          tool: 'Gemini Neon',
+          model: 'gemini-4-neon',
+          role: 'ORQUESTADOR',
+          phase: 'P2',
+          repo: 'Google Drive // bridge',
+          terminal: 'Nube + Trigger Gmail',
+          color: 'tag-blue',
+          animal: 'owl',
+          state: 'orchestrating',
+          activity: 'Redactando contrato P2-4 y vigilando entregas'
+        },
+        {
+          id: 'CLAUDE-P2',
+          tool: 'Claude Code',
+          model: 'claude-sonnet-5-5',
+          role: 'JEFE',
+          phase: 'P2',
+          repo: 'C:\\Users\\<TU_USUARIO>\\Proyectos\\mi-proyecto',
+          terminal: 'WezTerm #1 (viva)',
+          color: 'tag-purple',
+          animal: 'cat',
+          state: 'waiting',
+          activity: 'Esperando aprobación en aduana para P2-4'
+        },
+        {
+          id: 'CLAUDE-EXTRA',
+          tool: 'Claude Code',
+          model: 'claude-opus-5-5',
+          role: 'EXTRA',
+          phase: 'P2',
+          repo: 'C:\\Users\\<TU_USUARIO>\\Proyectos\\mi-proyecto',
+          terminal: 'WezTerm #2 (viva)',
+          color: 'tag-red',
+          animal: 'fox',
+          state: 'working',
+          activity: 'Auditando concurrencia en watcher de Windows'
+        },
+        {
+          id: 'OPENCODE-01',
+          tool: 'OpenCode Go',
+          model: 'opencode-go/deepseek-v4.1-flash',
+          role: 'EJECUTOR',
+          phase: 'P0',
+          repo: 'C:\\Users\\<TU_USUARIO>\\Proyectos\\bridge-agentes',
+          terminal: 'WezTerm #3 (viva)',
+          color: 'tag-green',
+          animal: 'frog',
+          state: 'working',
+          activity: 'Escribiendo watcher de Drive y pruebas unitarias'
+        },
+        {
+          id: 'GROK-01',
+          tool: 'Grok Build',
+          model: 'grok-4.7-xhigh',
+          role: 'EJECUTOR',
+          phase: 'P0',
+          repo: 'C:\\Users\\<TU_USUARIO>\\Proyectos\\bridge-agentes',
+          terminal: 'WezTerm #4 (viva)',
+          color: 'tag-yellow',
+          animal: 'dog',
+          state: 'waiting',
+          activity: 'Esperando brief P0-1 para levantar servidor HTTP'
+        }
+      ],
+      messages: [
+        {
+          id: 'MSG-041',
+          phase: 'P2',
+          dir: 'in',
+          status: 'pending',
+          time: '17:34',
+          from: 'NEON-ORQ',
+          to: 'CLAUDE-P2',
+          title: 'Firmado contrato P2-4 y arranque de lote',
+          body: 'Firmado el contrato de P2 (firmante: Angel). Regístralo con estado.py y despacha el brief adjunto docs/briefs/P2-4.md hacia OPENCODE-01 sin lanzar subagente juez intermedio.',
+          writeToRepoFirst: true,
+          note: '',
+          attachments: [
+            {
+              path: 'docs/briefs/P2-4.md',
+              included: true,
+              content: '# Brief P2-4 · Watcher de Drive y cola JSON\n\nEjecutor: OpenCode Go (opencode-go/deepseek-v4.1-flash)\nRama: ft/P2-4 desde develop\n\n1. Implementar watcher en Node.js sobre carpeta outbox.\n2. Validar esquema JSON y emitir evento WebSocket local.\n3. Guardar .agents/senales/P2-4.done (<=15 líneas).'
+            },
+            {
+              path: 'contrato.json',
+              included: true,
+              content: '{\n  "fase": "P2",\n  "lote": "P2-4",\n  "calibre": "normal",\n  "ejecutor": "OPENCODE-01"\n}'
+            }
+          ]
+        },
+        {
+          id: 'MSG-042',
+          phase: 'P2',
+          dir: 'out',
+          status: 'pending',
+          time: '17:36',
+          from: 'CLAUDE-P2',
+          to: 'NEON-ORQ',
+          title: 'Reporte .done P2-3 + duda de esquema',
+          body: 'Se integró P2-3 en develop (sin push) y pasó verificar --fail-fast. Falta confirmar si el trigger de Gmail lleva prefijo por repositorio o por fase.',
+          writeToRepoFirst: false,
+          note: '',
+          attachments: [
+            {
+              path: '.agents/senales/estado-orquestacion.md',
+              included: true,
+              content: '# Estado P2 (2026-12-05)\n- Integrado P2-3 (a91f3c2), verificar OK.\n- Pendiente: P2-4 watcher Drive.\n- Duda: formato de asunto para trigger Gmail.'
+            },
+            {
+              path: '.agents/senales/P2-3.done',
+              included: false,
+              content: 'Rama: ft/P2-3\nCommit: a91f3c2\nVerificar: PASS (18 tests)\nDesviaciones: ninguna.'
+            }
+          ]
+        },
+        {
+          id: 'MSG-043',
+          phase: 'P0',
+          dir: 'in',
+          status: 'pending',
+          time: '17:38',
+          from: 'NEON-ORQ',
+          to: 'GROK-01',
+          title: 'Construir servidor local HTTP + WebSocket',
+          body: 'Lee docs/briefs/P0-1.md y crea el servidor Node.js base para la aduana local en puerto 4310. No uses dependencias pesadas ni agregues estilos con bordes redondeados.',
+          writeToRepoFirst: true,
+          note: '',
+          attachments: [
+            {
+              path: 'docs/briefs/P0-1.md',
+              included: true,
+              content: '# Brief P0-1 · Servidor Aduana Local\n- Express/http nativo + ws en localhost:4310\n- Leer sesiones de C:\\Users\\<TU_USUARIO>\\.claude\\projects\n- Cola en SQLite o JSON plano'
+            }
+          ]
+        }
+      ]
+    };
+
+    let msgCounter = 44;
+    let officeTick = 0;
+    let officeAnimTimer = null;
+    let deskHitboxes = [];
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.style.display = 'block';
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = 'none'; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildLaunchCmd(tool, modelId) {
+      if (tool === 'OpenCode Go') return `opencode --model ${modelId}`;
+      if (tool === 'Grok Build') return `grok --model ${modelId}`;
+      if (tool === 'Claude Code') return `claude --model ${modelId}`;
+      return `# Sesión web Gemini Neon (${modelId}) enlazada por Drive + Gmail`;
+    }
+
+    function populateModelSelect() {
+      const tool = document.getElementById('newSessTool').value;
+      const sel = document.getElementById('newSessModel');
+      const models = MODEL_CATALOG[tool] || [];
+      sel.innerHTML = models.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join('');
+      updateCmdPreview();
+    }
+
+    function updateCmdPreview() {
+      const tool = document.getElementById('newSessTool').value;
+      const modelId = document.getElementById('newSessModel').value;
+      document.getElementById('cmdPreview').textContent = buildLaunchCmd(tool, modelId);
+    }
+
+    function getFilteredSessions() {
+      return state.sessions.filter(s => state.phaseFilter === 'ALL' || s.phase === state.phaseFilter || s.role === 'ORQUESTADOR');
+    }
+
+    function getFilteredMessages() {
+      return state.messages.filter(m => {
+        if (m.status !== state.statusTab) return false;
+        if (state.phaseFilter !== 'ALL' && m.phase !== state.phaseFilter) return false;
+        if (state.dirFilter !== 'ALL' && m.dir !== state.dirFilter) return false;
+        if (state.selectedSessionId && m.from !== state.selectedSessionId && m.to !== state.selectedSessionId) return false;
+        return true;
+      });
+    }
+
+    function renderSessions() {
+      const list = document.getElementById('sessionsList');
+      const items = getFilteredSessions();
+      document.getElementById('sessionCount').textContent = items.length;
+
+      list.innerHTML = items.map(s => {
+        const selected = state.selectedSessionId === s.id ? 'selected' : '';
+        return `
+          <div class="session-row ${selected}" data-sess-id="${escapeHtml(s.id)}">
+            <div class="session-top">
+              <span class="session-id">${escapeHtml(s.id)}</span>
+              <span class="tag ${s.color}">${escapeHtml(s.role)} · ${escapeHtml(s.phase)}</span>
+            </div>
+            <div class="session-meta"><strong>${escapeHtml(s.model)}</strong></div>
+            <div class="session-meta">${escapeHtml(s.tool)} · ${escapeHtml(s.terminal)}</div>
+            <div class="session-meta">${escapeHtml(s.repo)}</div>
+            <div class="session-role-edit">
+              <select data-role-select="${escapeHtml(s.id)}" aria-label="Cambiar rol de ${escapeHtml(s.id)}">
+                ${['ORQUESTADOR', 'JEFE', 'EXTRA', 'EJECUTOR', 'JUEZ'].map(r => `<option value="${r}" ${s.role === r ? 'selected' : ''}>ROL: ${r}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.session-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+          if (e.target.tagName === 'SELECT') return;
+          const id = row.getAttribute('data-sess-id');
+          state.selectedSessionId = state.selectedSessionId === id ? null : id;
+          renderAll();
+        });
+      });
+
+      list.querySelectorAll('select[data-role-select]').forEach(sel => {
+        sel.addEventListener('change', (e) => {
+          e.stopPropagation();
+          const id = sel.getAttribute('data-role-select');
+          const sess = state.sessions.find(x => x.id === id);
+          if (sess) {
+            sess.role = sel.value;
+            showToast(`Rol de ${id} actualizado a ${sel.value}`);
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('queueList');
+      const items = getFilteredMessages();
+      document.getElementById('queueCount').textContent = items.length;
+
+      if (items.length === 0) {
+        list.innerHTML = `<div class="empty-state">Sin mensajes en esta vista.${state.selectedSessionId ? ' (Filtro de sesión activo: ' + escapeHtml(state.selectedSessionId) + ')' : ''}</div>`;
+        if (!items.find(m => m.id === state.selectedMsgId)) {
+          state.selectedMsgId = null;
+        }
+        return;
+      }
+
+      if (!items.find(m => m.id === state.selectedMsgId)) {
+        state.selectedMsgId = items[0].id;
+        state.selectedAttachIdx = 0;
+      }
+
+      list.innerHTML = items.map(m => {
+        const active = m.id === state.selectedMsgId ? 'active' : '';
+        const dirClass = m.dir === 'in' ? 'dir-in' : 'dir-out';
+        const incCount = m.attachments.filter(a => a.included).length;
+        return `
+          <div class="queue-row ${dirClass} ${active}" data-msg-id="${escapeHtml(m.id)}">
+            <div class="queue-route">
+              <span>${escapeHtml(m.from)} → ${escapeHtml(m.to)}</span>
+              <span>${escapeHtml(m.time)}</span>
+            </div>
+            <div class="queue-title">${escapeHtml(m.title)}</div>
+            <div class="queue-meta">
+              <span>${escapeHtml(m.id)} · ${escapeHtml(m.phase)}</span>
+              <span>${incCount}/${m.attachments.length} ADJUNTOS TXT</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.queue-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.selectedMsgId = row.getAttribute('data-msg-id');
+          state.selectedAttachIdx = 0;
+          renderQueue();
+          renderInspector();
+        });
+      });
+    }
+
+    function renderInspector() {
+      const box = document.getElementById('inspectorBody');
+      const idBadge = document.getElementById('inspectorId');
+      const msg = state.messages.find(m => m.id === state.selectedMsgId);
+
+      if (!msg) {
+        idBadge.textContent = '—';
+        box.innerHTML = `<div class="empty-state">Selecciona un mensaje de la cola para revisar texto, adjuntos y destino.</div>`;
+        return;
+      }
+
+      idBadge.textContent = `${msg.id} · ${msg.status.toUpperCase()}`;
+      const dirTag = msg.dir === 'in'
+        ? '<span class="tag tag-blue">NEON → AGENTE LOCAL</span>'
+        : '<span class="tag tag-purple">AGENTE LOCAL → NEON</span>';
+
+      const activeAttach = msg.attachments[state.selectedAttachIdx] || null;
+
+      box.innerHTML = `
+        <div class="route-banner">
+          <div>
+            ${dirTag}
+            <span class="tag tag-black">${escapeHtml(msg.phase)}</span>
+          </div>
+          <div><strong>${escapeHtml(msg.from)}</strong> → <strong>${escapeHtml(msg.to)}</strong></div>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>Cuerpo del mensaje (editable antes de despachar)</span>
+            <span>${msg.body.length} chars</span>
+          </div>
+          <textarea class="msg-editor" id="msgBodyInput">${escapeHtml(msg.body)}</textarea>
+        </div>
+
+        <div>
+          <div class="field-label">
+            <span>Adjuntos de texto en el paquete JSON</span>
+            <button type="button" class="btn-small" id="btnAddAttach">+ AGREGAR ADJUNTO</button>
+          </div>
+          <table class="attach-table">
+            <thead>
+              <tr>
+                <th style="width:46px;">ENVIAR</th>
+                <th>RUTA DEL DOCUMENTO</th>
+                <th style="width:90px;">ACCIÓN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${msg.attachments.length === 0
+                ? '<tr><td colspan="3">Sin adjuntos.</td></tr>'
+                : msg.attachments.map((a, idx) => `
+                  <tr style="${idx === state.selectedAttachIdx ? 'background:#FFE600;' : ''}">
+                    <td><input type="checkbox" data-att-check="${idx}" ${a.included ? 'checked' : ''} /></td>
+                    <td><strong>${escapeHtml(a.path)}</strong></td>
+                    <td><button type="button" class="btn-small" data-att-view="${idx}">VER/EDITAR</button></td>
+                  </tr>
+                `).join('')
+              }
+            </tbody>
+          </table>
+        </div>
+
+        ${activeAttach ? `
+          <div>
+            <div class="field-label">
+              <span>Contenido de: ${escapeHtml(activeAttach.path)}</span>
+              <span>${activeAttach.included ? 'INCLUIDO EN ENVÍO' : 'EXCLUIDO'}</span>
+            </div>
+            <textarea class="attach-preview" id="attachContentInput">${escapeHtml(activeAttach.content)}</textarea>
+          </div>
+        ` : ''}
+
+        <label class="check-row">
+          <input type="checkbox" id="chkWriteRepo" ${msg.writeToRepoFirst ? 'checked' : ''} />
+          <span><strong>Escribir adjuntos en el repo</strong> y mandar solo el prompt corto a la terminal viva (regla anti-bloating).</span>
+        </label>
+
+        <div>
+          <div class="field-label">
+            <span>Nota humana (se adjunta si devolvés el mensaje o agregás instrucción)</span>
+          </div>
+          <input type="text" class="note-input" id="msgNoteInput" value="${escapeHtml(msg.note || '')}" placeholder="Ej. Falta adjuntar P2-3.done o cambia el objetivo al módulo de auth..." />
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="btn-approve" id="btnApprove">APROBAR Y ENVIAR</button>
+          <button type="button" class="btn-return" id="btnReturn">DEVOLVER CON NOTA</button>
+          <button type="button" class="btn-reject" id="btnReject">RECHAZAR</button>
+        </div>
+      `;
+
+      document.getElementById('msgBodyInput').addEventListener('input', (e) => {
+        msg.body = e.target.value;
+      });
+
+      const attInput = document.getElementById('attachContentInput');
+      if (attInput && activeAttach) {
+        attInput.addEventListener('input', (e) => {
+          activeAttach.content = e.target.value;
+        });
+      }
+
+      document.getElementById('chkWriteRepo').addEventListener('change', (e) => {
+        msg.writeToRepoFirst = e.target.checked;
+      });
+
+      document.getElementById('msgNoteInput').addEventListener('input', (e) => {
+        msg.note = e.target.value;
+      });
+
+      box.querySelectorAll('input[data-att-check]').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const i = Number(chk.getAttribute('data-att-check'));
+          msg.attachments[i].included = chk.checked;
+          renderQueue();
+          renderInspector();
+        });
+      });
+
+      box.querySelectorAll('button[data-att-view]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedAttachIdx = Number(btn.getAttribute('data-att-view'));
+          renderInspector();
+        });
+      });
+
+      document.getElementById('btnAddAttach').addEventListener('click', () => {
+        document.getElementById('newAttachPath').value = '';
+        document.getElementById('newAttachContent').value = '';
+        document.getElementById('attachModal').classList.add('open');
+      });
+
+      document.getElementById('btnApprove').addEventListener('click', () => {
+        msg.status = 'approved';
+        const targetSess = state.sessions.find(s => s.id === msg.to);
+        if (targetSess) targetSess.state = 'working';
+        const inc = msg.attachments.filter(a => a.included).length;
+        const actionDesc = msg.dir === 'in'
+          ? `Inyectado en terminal ${msg.to} (${inc} adjuntos)`
+          : `Subido a Drive + Trigger Gmail enviado a ${msg.to}`;
+        showToast(`APROBADO ${msg.id}: ${actionDesc}`);
+        renderAll();
+      });
+
+      document.getElementById('btnReturn').addEventListener('click', () => {
+        msg.status = 'returned';
+        showToast(`DEVUELTO ${msg.id} a ${msg.from}${msg.note ? ' con nota humana' : ''}`);
+        renderAll();
+      });
+
+      document.getElementById('btnReject').addEventListener('click', () => {
+        msg.status = 'returned';
+        msg.note = msg.note || 'Rechazado por Angel en aduana.';
+        showToast(`RECHAZADO ${msg.id} (bloqueado, no salió)`);
+        renderAll();
+      });
+    }
+
+    /* ================= PIXEL ART OFFICE RENDERER ================= */
+    function drawPixelRect(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+    }
+
+    function drawAnimalSprite(ctx, x, y, animal, frame) {
+      const p = 4; // 4px pixel unit
+      const bob = (frame % 2 === 0) ? 0 : 2;
+      const palettes = {
+        cat:  { main: '#FF8C00', dark: '#A84B00', eye: '#000000', ear: '#FFD1A4', shirt: '#6E00FF' },
+        fox:  { main: '#E63900', dark: '#7A1A00', eye: '#000000', ear: '#FFFFFF', shirt: '#E60000' },
+        frog: { main: '#00C853', dark: '#006B2B', eye: '#000000', ear: '#B9F6CA', shirt: '#0044FF' },
+        owl:  { main: '#0044FF', dark: '#001E73', eye: '#FFE600', ear: '#FFFFFF', shirt: '#000000' },
+        dog:  { main: '#C68642', dark: '#6E4218', eye: '#000000', ear: '#4A2B0E', shirt: '#FFE600' },
+        bot:  { main: '#9E9E9E', dark: '#333333', eye: '#00FF66', ear: '#FFE600', shirt: '#000000' }
+      };
+      const c = palettes[animal] || palettes.cat;
+
+      // Shadow
+      drawPixelRect(ctx, x + p, y + 11 * p, 8 * p, 2 * p, 'rgba(0,0,0,0.2)');
+
+      // Ears / antenna
+      if (animal === 'bot') {
+        drawPixelRect(ctx, x + 4 * p, y - p + bob, 2 * p, p, c.ear);
+        drawPixelRect(ctx, x + 4.5 * p, y + bob, p, p, c.dark);
+      } else {
+        drawPixelRect(ctx, x + p, y + bob, 2 * p, 2 * p, c.dark);
+        drawPixelRect(ctx, x + 7 * p, y + bob, 2 * p, 2 * p, c.dark);
+        drawPixelRect(ctx, x + 1.5 * p, y + 0.5 * p + bob, p, p, c.ear);
+        drawPixelRect(ctx, x + 7.5 * p, y + 0.5 * p + bob, p, p, c.ear);
+      }
+
+      // Head
+      drawPixelRect(ctx, x + p, y + 2 * p + bob, 8 * p, 5 * p, c.main);
+      drawPixelRect(ctx, x + p, y + 2 * p + bob, 8 * p, p, c.dark); // top outline
+
+      // Eyes
+      drawPixelRect(ctx, x + 2.5 * p, y + 4 * p + bob, p, p, c.eye);
+      drawPixelRect(ctx, x + 6.5 * p, y + 4 * p + bob, p, p, c.eye);
+
+      // Snout / beak
+      drawPixelRect(ctx, x + 4 * p, y + 5 * p + bob, 2 * p, p, c.ear);
+
+      // Torso / shirt
+      drawPixelRect(ctx, x + 1.5 * p, y + 7 * p + bob, 7 * p, 4 * p, c.shirt);
+
+      // Typing hands animation
+      const leftHandY = (frame % 2 === 0) ? 9 * p : 8 * p;
+      const rightHandY = (frame % 2 === 0) ? 8 * p : 9 * p;
+      drawPixelRect(ctx, x + 0.5 * p, y + leftHandY + bob, 1.5 * p, 1.5 * p, c.main);
+      drawPixelRect(ctx, x + 8 * p, y + rightHandY + bob, 1.5 * p, 1.5 * p, c.main);
+    }
+
+    function drawOffice() {
+      const canvas = document.getElementById('officeCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // Checkerboard pixel floor
+      const tile = 20;
+      for (let gx = 0; gx < W; gx += tile) {
+        for (let gy = 0; gy < H; gy += tile) {
+          ctx.fillStyle = ((gx / tile + gy / tile) % 2 === 0) ? '#F7F7F7' : '#EAEAEA';
+          ctx.fillRect(gx, gy, tile, tile);
+        }
+      }
+
+      // Top office wall
+      drawPixelRect(ctx, 0, 0, W, 56, '#000000');
+      drawPixelRect(ctx, 0, 56, W, 4, '#FFE600');
+
+      // Wall banner & window
+      drawPixelRect(ctx, 18, 12, 220, 32, '#0044FF');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 13px Monaco, Consolas, monospace';
+      ctx.fillText('OFICINA AGENT-BRIDGE', 32, 33);
+
+      // Coffee station (top right)
+      drawPixelRect(ctx, W - 110, 10, 92, 36, '#FFFFFF');
+      drawPixelRect(ctx, W - 102, 16, 22, 24, '#E60000');
+      drawPixelRect(ctx, W - 98, 22, 14, 10, '#000000');
+      ctx.fillStyle = '#000000';
+      ctx.font = 'bold 10px Monaco, Consolas, monospace';
+      ctx.fillText('CAFE', W - 72, 32);
+
+      const sessions = getFilteredSessions();
+      document.getElementById('officeActiveCount').textContent = `${sessions.length} EN LÍNEA`;
+
+      deskHitboxes = [];
+      const cols = 3;
+      const startX = 48;
+      const startY = 92;
+      const gapX = 236;
+      const gapY = 172;
+
+      sessions.forEach((s, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const dx = startX + col * gapX;
+        const dy = startY + row * gapY;
+        const isSelected = state.officeSelectedId === s.id;
+        const pendingForSess = state.messages.filter(m => m.status === 'pending' && (m.from === s.id || m.to === s.id)).length;
+
+        // Selection floor mat (90 deg pure yellow)
+        if (isSelected) {
+          drawPixelRect(ctx, dx - 12, dy - 14, 204, 142, '#FFE600');
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(dx - 12, dy - 14, 204, 142);
+        }
+
+        // Desk
+        drawPixelRect(ctx, dx, dy + 42, 180, 48, '#000000');
+        drawPixelRect(ctx, dx + 4, dy + 46, 172, 40, '#FFFFFF');
+
+        // Monitor on desk
+        drawPixelRect(ctx, dx + 16, dy + 22, 48, 30, '#000000');
+        const screenColor = s.state === 'working' ? ((officeTick % 2 === 0) ? '#00C853' : '#00E676') : (s.state === 'orchestrating' ? '#0044FF' : '#FFE600');
+        drawPixelRect(ctx, dx + 20, dy + 26, 40, 22, screenColor);
+        // Tiny code lines on monitor
+        drawPixelRect(ctx, dx + 24, dy + 30, 20, 3, '#000000');
+        drawPixelRect(ctx, dx + 24, dy + 36, 30, 3, '#000000');
+        drawPixelRect(ctx, dx + 24, dy + 42, 14, 3, '#000000');
+
+        // Animalito sprite behind/at desk
+        drawAnimalSprite(ctx, dx + 92, dy + 2, s.animal, s.state === 'working' ? officeTick : 0);
+
+        // Alert bubble if pending in aduana
+        if (pendingForSess > 0) {
+          const bounce = (officeTick % 2 === 0) ? 0 : -4;
+          drawPixelRect(ctx, dx + 138, dy - 6 + bounce, 34, 24, '#E60000');
+          ctx.strokeStyle = '#000000';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(dx + 138, dy - 6 + bounce, 34, 24);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 12px Monaco, Consolas, monospace';
+          ctx.fillText(`!${pendingForSess}`, dx + 146, dy + 10 + bounce);
+        }
+
+        // Nameplate
+        const badgeColor = s.role === 'ORQUESTADOR' ? '#0044FF' : (s.role === 'JEFE' ? '#6E00FF' : (s.role === 'EXTRA' ? '#E60000' : '#00C853'));
+        drawPixelRect(ctx, dx, dy + 94, 180, 26, '#000000');
+        drawPixelRect(ctx, dx + 2, dy + 96, 12, 22, badgeColor);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 11px Monaco, Consolas, monospace';
+        ctx.fillText(`${s.id} [${s.role}]`, dx + 20, dy + 111);
+
+        deskHitboxes.push({ id: s.id, x: dx - 12, y: dy - 14, w: 204, h: 142 });
+      });
+    }
+
+    function renderOfficeInspector() {
+      const box = document.getElementById('officeDetailBody');
+      const tag = document.getElementById('officeSelectedTag');
+      const sess = state.sessions.find(s => s.id === state.officeSelectedId) || state.sessions[0];
+      if (!sess) {
+        tag.textContent = '—';
+        box.innerHTML = '<div class="empty-state">No hay sesiones activas.</div>';
+        return;
+      }
+
+      state.officeSelectedId = sess.id;
+      tag.textContent = sess.id;
+      const pendingCount = state.messages.filter(m => m.status === 'pending' && (m.from === sess.id || m.to === sess.id)).length;
+      const launchCmd = buildLaunchCmd(sess.tool, sess.model);
+
+      box.innerHTML = `
+        <div>
+          <span class="tag ${sess.color}">${escapeHtml(sess.role)} · ${escapeHtml(sess.phase)}</span>
+          <span class="tag ${pendingCount > 0 ? 'tag-red' : 'tag-green'}">${pendingCount > 0 ? pendingCount + ' EN ADUANA' : 'AL DÍA'}</span>
+        </div>
+
+        <table class="kv-table">
+          <tr><td>Sesión</td><td><strong>${escapeHtml(sess.id)}</strong></td></tr>
+          <tr><td>CLI</td><td>${escapeHtml(sess.tool)}</td></tr>
+          <tr><td>Model ID</td><td><strong>${escapeHtml(sess.model)}</strong></td></tr>
+          <tr><td>Terminal</td><td>${escapeHtml(sess.terminal)}</td></tr>
+          <tr><td>Repo</td><td>${escapeHtml(sess.repo)}</td></tr>
+          <tr><td>Haciendo</td><td>${escapeHtml(sess.activity || 'En espera de instrucciones')}</td></tr>
+        </table>
+
+        <div>
+          <div class="field-label"><span>Comando exacto de arranque</span></div>
+          <div class="cmd-preview">${escapeHtml(launchCmd)}</div>
+        </div>
+
+        <button type="button" class="btn-approve" id="btnJumpToAduana" style="width:100%;">VER SUS MENSAJES EN ADUANA</button>
+        <button type="button" class="btn-return" id="btnCycleState" style="width:100%;">CAMBIAR ESTADO (TRABAJANDO / ESPERA)</button>
+      `;
+
+      document.getElementById('btnJumpToAduana').addEventListener('click', () => {
+        state.selectedSessionId = sess.id;
+        setViewMode('aduana');
+        showToast(`Filtrando aduana por ${sess.id}`);
+      });
+
+      document.getElementById('btnCycleState').addEventListener('click', () => {
+        sess.state = sess.state === 'working' ? 'waiting' : 'working';
+        sess.activity = sess.state === 'working'
+          ? 'Ejecutando pruebas y editando archivos del lote'
+          : 'Esperando tu aprobación en la aduana';
+        drawOffice();
+        renderOfficeInspector();
+      });
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const aduana = document.getElementById('aduanaView');
+      const office = document.getElementById('officeView');
+      const btn = document.getElementById('btnToggleOffice');
+
+      if (mode === 'office') {
+        aduana.classList.add('hidden');
+        office.classList.add('open');
+        btn.classList.add('active');
+        btn.textContent = 'VOLVER A ADUANA';
+        drawOffice();
+        renderOfficeInspector();
+        clearInterval(officeAnimTimer);
+        officeAnimTimer = setInterval(() => {
+          officeTick++;
+          drawOffice();
+        }, 650);
+      } else {
+        office.classList.remove('open');
+        aduana.classList.remove('hidden');
+        btn.classList.remove('active');
+        btn.textContent = 'OFICINA PIXEL';
+        clearInterval(officeAnimTimer);
+        renderAll();
+      }
+    }
+
+    document.getElementById('officeCanvas').addEventListener('click', (e) => {
+      const canvas = e.currentTarget;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const mx = (e.clientX - rect.left) * scaleX;
+      const my = (e.clientY - rect.top) * scaleY;
+
+      const hit = deskHitboxes.find(b => mx >= b.x && mx <= b.x + b.w && my >= b.y && my <= b.y + b.h);
+      if (hit) {
+        state.officeSelectedId = hit.id;
+        drawOffice();
+        renderOfficeInspector();
+      }
+    });
+
+    document.getElementById('btnToggleOffice').addEventListener('click', () => {
+      setViewMode(state.viewMode === 'office' ? 'aduana' : 'office');
+    });
+
+    function renderAll() {
+      renderSessions();
+      renderQueue();
+      renderInspector();
+      if (state.viewMode === 'office') {
+        drawOffice();
+        renderOfficeInspector();
+      }
+    }
+
+    // TOPBAR PHASE FILTERS
+    document.querySelectorAll('[data-phase]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-phase]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.phaseFilter = btn.getAttribute('data-phase');
+        renderAll();
+      });
+    });
+
+    // STATUS TABS
+    document.querySelectorAll('#statusTabs .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.statusTab = btn.getAttribute('data-status');
+        renderAll();
+      });
+    });
+
+    // DIRECTION FILTERS
+    document.querySelectorAll('#dirFilters .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#dirFilters .tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dirFilter = btn.getAttribute('data-dir');
+        renderAll();
+      });
+    });
+
+    // TRIGGER TOGGLE
+    document.getElementById('btnToggleTrigger').addEventListener('click', (e) => {
+      state.triggerActive = !state.triggerActive;
+      document.getElementById('triggerState').textContent = state.triggerActive ? 'ACTIVO [BRIDGE-P2]' : 'PAUSADO';
+      e.target.textContent = state.triggerActive ? 'PAUSAR TRIGGER' : 'ACTIVAR TRIGGER';
+      showToast(state.triggerActive ? 'Trigger Gmail reactivado' : 'Trigger Gmail pausado');
+    });
+
+    // SIMULATE INCOMING MESSAGE
+    document.getElementById('btnSimulate').addEventListener('click', () => {
+      const isOut = msgCounter % 2 === 0;
+      const id = 'MSG-0' + msgCounter++;
+      const now = new Date();
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      state.messages.unshift({
+        id,
+        phase: state.phaseFilter === 'ALL' ? 'P2' : state.phaseFilter,
+        dir: isOut ? 'out' : 'in',
+        status: 'pending',
+        time: hhmm,
+        from: isOut ? 'OPENCODE-01' : 'NEON-ORQ',
+        to: isOut ? 'NEON-ORQ' : 'CLAUDE-EXTRA',
+        title: isOut ? 'Señal .done lista para revisión' : 'Tarea extra de imprevisto (Opus)',
+        body: isOut
+          ? 'Terminó el lote mecánico con 0 errores de lint y tests en verde. Adjunto señal resumida.'
+          : 'Revisa el conflicto de concurrencia en el watcher de Windows antes de integrar P2-4.',
+        writeToRepoFirst: !isOut,
+        note: '',
+        attachments: [
+          {
+            path: isOut ? '.agents/senales/P0-2.done' : 'docs/briefs/EXTRA-01.md',
+            included: true,
+            content: isOut ? 'Rama: ft/P0-2\nTests: 12/12 PASS\nSin bloqueantes.' : '# Brief EXTRA-01\nAuditar race condition en fs.watch de Windows.'
+          }
+        ]
+      });
+      state.statusTab = 'pending';
+      document.querySelectorAll('#statusTabs .tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-status') === 'pending'));
+      state.selectedMsgId = id;
+      state.selectedAttachIdx = 0;
+      renderAll();
+      showToast(`Nuevo mensaje retenido en aduana: ${id}`);
+    });
+
+    // MODALS
+    document.getElementById('newSessTool').addEventListener('change', populateModelSelect);
+    document.getElementById('newSessModel').addEventListener('change', updateCmdPreview);
+
+    document.getElementById('btnNewSession').addEventListener('click', () => {
+      populateModelSelect();
+      document.getElementById('sessionModal').classList.add('open');
+    });
+    document.getElementById('btnCloseModal').addEventListener('click', () => {
+      document.getElementById('sessionModal').classList.remove('open');
+    });
+    document.getElementById('btnCreateSession').addEventListener('click', () => {
+      const id = document.getElementById('newSessId').value.trim().toUpperCase();
+      if (!id) {
+        showToast('Escribe un ID para la sesión');
+        return;
+      }
+      const role = document.getElementById('newSessRole').value;
+      const tool = document.getElementById('newSessTool').value;
+      const model = document.getElementById('newSessModel').value;
+      const animal = document.getElementById('newSessAnimal').value;
+      const colorMap = { ORQUESTADOR: 'tag-blue', JEFE: 'tag-purple', EXTRA: 'tag-red', EJECUTOR: 'tag-green', JUEZ: 'tag-yellow' };
+      state.sessions.push({
+        id,
+        tool,
+        model,
+        role,
+        phase: document.getElementById('newSessPhase').value,
+        repo: document.getElementById('newSessRepo').value.trim() || 'C:\\Users\\<TU_USUARIO>\\Proyectos',
+        terminal: 'WezTerm nueva (viva)',
+        color: colorMap[role] || 'tag-black',
+        animal,
+        state: 'working',
+        activity: `Arrancado con ${model}`
+      });
+      state.officeSelectedId = id;
+      document.getElementById('newSessId').value = '';
+      document.getElementById('sessionModal').classList.remove('open');
+      renderAll();
+      showToast(`Sesión ${id} creada (${model})`);
+    });
+
+    document.getElementById('btnCloseAttach').addEventListener('click', () => {
+      document.getElementById('attachModal').classList.remove('open');
+    });
+    document.getElementById('btnSaveAttach').addEventListener('click', () => {
+      const msg = state.messages.find(m => m.id === state.selectedMsgId);
+      const path = document.getElementById('newAttachPath').value.trim();
+      const content = document.getElementById('newAttachContent').value;
+      if (!msg || !path) {
+        showToast('Indica la ruta del archivo');
+        return;
+      }
+      msg.attachments.push({ path, included: true, content });
+      state.selectedAttachIdx = msg.attachments.length - 1;
+      document.getElementById('attachModal').classList.remove('open');
+      renderAll();
+      showToast(`Adjunto ${path} agregado a ${msg.id}`);
+    });
+
+    populateModelSelect();
+    renderAll();
+  </script>
+</body>
+</html>

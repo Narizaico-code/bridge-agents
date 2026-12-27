@@ -1,0 +1,84 @@
+{
+  "claudeCode": {
+    "archivo": "~/.claude.json",
+    "config": {
+      "mcpServers": {
+        "bridge-agents": {
+          "type": "stdio",
+          "command": "node",
+          "args": ["C:\\Users\\<TU_USUARIO>\\.bridge-agents\\mcp-server.cjs"],
+          "env": {
+            "BRIDGE_API_URL": "http://127.0.0.1:4310"
+          }
+        }
+      }
+    }
+  },
+  "openCode": {
+    "archivo": "~/.config/opencode/opencode.json",
+    "config": {
+      "$schema": "https://opencode.ai/config.json",
+      "mcp": {
+        "servers": {
+          "bridge-agents": {
+            "type": "local",
+            "command": ["node", "C:\\Users\\<TU_USUARIO>\\.bridge-agents\\mcp-server.cjs"],
+            "environment": {
+              "BRIDGE_API_URL": "http://127.0.0.1:4310"
+            },
+            "protocol": "legacy",
+            "codemode": false
+          }
+        }
+      }
+    }
+  },
+  "cursor": {
+    "archivo": ".cursor/mcp.json",
+    "config": {
+      "mcpServers": {
+        "bridge-agents": {
+          "type": "stdio",
+          "command": "node",
+          "args": ["C:\\Users\\<TU_USUARIO>\\.bridge-agents\\mcp-server.cjs"],
+          "env": {
+            "BRIDGE_API_URL": "http://127.0.0.1:4310"
+          }
+        }
+      }
+    }
+  },
+  "grokBuild": {
+    "archivo": ".grok/mcp.json",
+    "config": {
+      "mcpServers": {
+        "bridge-agents": {
+          "type": "stdio",
+          "command": "node",
+          "args": ["C:\\Users\\<TU_USUARIO>\\.bridge-agents\\mcp-server.cjs"],
+          "env": {
+            "BRIDGE_API_URL": "http://127.0.0.1:4310"
+          }
+        }
+      }
+    }
+  },
+  "antigravity": {
+    "archivo": "~/.gemini/config/mcp_config.json",
+    "config": {
+      "mcpServers": {
+        "bridge-agents": {
+          "command": "node",
+          "args": ["C:\\Users\\<TU_USUARIO>\\.bridge-agents\\mcp-server.cjs"],
+          "env": {
+            "BRIDGE_API_URL": "http://127.0.0.1:4310"
+          }
+        }
+      }
+    }
+  },
+  "codex": {
+    "archivo": ".codex/config.toml",
+    "configToml": "[mcp_servers.bridge-agents]\ncommand = \"node\"\nargs = [\"C:\\\\Users\\\\<TU_USUARIO>\\\\.bridge-agents\\\\mcp-server.cjs\"]\n"
+  }
+}

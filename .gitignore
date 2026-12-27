@@ -1,0 +1,43 @@
+# Dependencias
+node_modules/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Datos locales del puente (se conserva solo el marcador de carpeta)
+data/*
+!data/.gitkeep
+
+# Logs y rotaciones
+*.log
+*.log.*
+data/server.log*
+data/server.err.log
+data/pings.log*
+
+# Temporales y basura del sistema
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Artefactos de build / cobertura
+coverage/
+.nyc_output/
+dist/
+build/
+
+# Señales internas de agentes y briefs generados en local
+.agents/senales/
+docs/briefs/
+
+# Archivos locales no referenciados
+lanzar-aduana.ps1
+docs/reiniciar-aduana-4310.html
+aduana-bridge.ico
