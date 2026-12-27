@@ -13,6 +13,12 @@
       "defaultEffort": "high"
     },
     {
+      "id": "opencode-go/kimi-k3.2-flash",
+      "label": "opencode-go/kimi-k3.2-flash (Flash rápido)",
+      "efforts": ["low", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
       "id": "opencode-go/glm-5.4",
       "label": "opencode-go/glm-5.4 (Visión / Razonamiento)",
       "efforts": ["", "low", "medium", "high", "max"],

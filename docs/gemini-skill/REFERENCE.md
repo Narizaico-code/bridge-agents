@@ -12,6 +12,7 @@ Material de consulta que complementa [`SKILL.md`](SKILL.md): catálogo completo 
 |---|---|---|---|
 | `OpenCode Go` | `opencode-go/minimax-m4` | `""`, `low`, `medium`, `high`, `max` | `high` |
 | `OpenCode Go` | `opencode-go/kimi-k3.1-pro` | `""`, `low`, `medium`, `high`, `max` | `high` |
+| `OpenCode Go` | `opencode-go/kimi-k3.2-flash` | `low`, `high`, `max` | `high` |
 | `OpenCode Go` | `opencode-go/glm-5.4` | `""`, `low`, `medium`, `high`, `max` | `high` |
 | `OpenCode Go` | `opencode-go/deepseek-v4.1-flash` | `high`, `max` | `high` |
 | `OpenCode Go` | `opencode-go/muse-ember-1.1` | `""`, `low`, `medium`, `high`, `max` | `max` |

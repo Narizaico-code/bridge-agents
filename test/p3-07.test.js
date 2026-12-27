@@ -251,3 +251,43 @@ test('P3-07 · el effort queda en sessions.json y en status.json al lanzar', asy
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('P3-07 — opencode-go/kimi-k3.2-flash expone efforts reales y valida en Aduana', async () => {
+  const models = loadModels();
+  assert.deepEqual(effortsFor(models, 'OpenCode Go', 'opencode-go/kimi-k3.2-flash'), ['low', 'high', 'max']);
+  assert.equal(defaultEffortFor(models, 'OpenCode Go', 'opencode-go/kimi-k3.2-flash'), 'high');
+
+  const fx = await fixture();
+  try {
+    const rejected = await api(fx.server.base, '/api/messages', {
+      method: 'POST',
+      body: spawnBody('CMD-K32-MEDIUM', {
+        tool: 'OpenCode Go', model: 'opencode-go/kimi-k3.2-flash', effort: 'medium',
+      }),
+    });
+    assert.equal(rejected.status, 400);
+    assert.ok(rejected.json.errors.some((error) => error.field === 'spawn.effort'));
+
+    const byDefault = await api(fx.server.base, '/api/messages', {
+      method: 'POST',
+      body: spawnBody('CMD-K32-DEFAULT', {
+        tool: 'OpenCode Go', model: 'opencode-go/kimi-k3.2-flash',
+      }),
+    });
+    assert.equal(byDefault.status, 201);
+    assert.equal(byDefault.json.data.message.spawn.effort, 'high');
+
+    for (const effort of ['low', 'max']) {
+      const accepted = await api(fx.server.base, '/api/messages', {
+        method: 'POST',
+        body: spawnBody(`CMD-K32-${effort.toUpperCase()}`, {
+          tool: 'OpenCode Go', model: 'opencode-go/kimi-k3.2-flash', effort,
+        }),
+      });
+      assert.equal(accepted.status, 201, `rechazó effort ${effort}`);
+      assert.equal(accepted.json.data.message.spawn.effort, effort);
+    }
+  } finally {
+    await fx.close();
+  }
+});
