@@ -79,6 +79,18 @@
       "defaultEffort": "high"
     },
     {
+      "id": "opencode-go/subq-savant-1.5",
+      "label": "opencode-go/subq-savant-1.5 (SubQ Savant 1.5)",
+      "efforts": ["low", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
+      "id": "opencode-go/subq-savant-1.4",
+      "label": "opencode-go/subq-savant-1.4 (SubQ Savant 1.4)",
+      "efforts": ["low", "high", "max"],
+      "defaultEffort": "high"
+    },
+    {
       "id": "opencode-go/subq-savant-1.4-free",
       "label": "opencode-go/subq-savant-1.4-free (Exploracion ultrarrapida)",
       "efforts": ["", "low", "medium", "high"],

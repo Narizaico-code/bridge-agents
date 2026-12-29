@@ -291,3 +291,47 @@ test('P3-07 — opencode-go/kimi-k3.2-flash expone efforts reales y valida en Ad
     await fx.close();
   }
 });
+
+test('P3-07 — opencode-go/subq-savant-1.5 y 1.4 exponen efforts reales y validan en Aduana', async () => {
+  const models = loadModels();
+  for (const model of ['opencode-go/subq-savant-1.5', 'opencode-go/subq-savant-1.4']) {
+    assert.deepEqual(effortsFor(models, 'OpenCode Go', model), ['low', 'high', 'max']);
+    assert.equal(defaultEffortFor(models, 'OpenCode Go', model), 'high');
+  }
+
+  const fx = await fixture();
+  try {
+    for (const [tag, model] of [['S15', 'opencode-go/subq-savant-1.5'], ['S14', 'opencode-go/subq-savant-1.4']]) {
+      const rejected = await api(fx.server.base, '/api/messages', {
+        method: 'POST',
+        body: spawnBody(`CMD-${tag}-MEDIUM`, {
+          tool: 'OpenCode Go', model, effort: 'medium',
+        }),
+      });
+      assert.equal(rejected.status, 400, `${model} aceptó medium`);
+      assert.ok(rejected.json.errors.some((error) => error.field === 'spawn.effort'));
+
+      const byDefault = await api(fx.server.base, '/api/messages', {
+        method: 'POST',
+        body: spawnBody(`CMD-${tag}-DEFAULT`, {
+          tool: 'OpenCode Go', model,
+        }),
+      });
+      assert.equal(byDefault.status, 201);
+      assert.equal(byDefault.json.data.message.spawn.effort, 'high');
+
+      for (const effort of ['low', 'max']) {
+        const accepted = await api(fx.server.base, '/api/messages', {
+          method: 'POST',
+          body: spawnBody(`CMD-${tag}-${effort.toUpperCase()}`, {
+            tool: 'OpenCode Go', model, effort,
+          }),
+        });
+        assert.equal(accepted.status, 201, `${model} rechazó effort ${effort}`);
+        assert.equal(accepted.json.data.message.spawn.effort, effort);
+      }
+    }
+  } finally {
+    await fx.close();
+  }
+});

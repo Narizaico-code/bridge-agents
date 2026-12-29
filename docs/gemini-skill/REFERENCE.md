@@ -23,6 +23,8 @@ Material de consulta que complementa [`SKILL.md`](SKILL.md): catálogo completo 
 | `OpenCode Go` | `opencode-go/beam-contributor` | `""`, `low`, `medium`, `high`, `max` | `""` |
 | `OpenCode Go` | `opencode-go/iceman-contributor-free` | `""`, `low`, `medium`, `high`, `max` | `""` |
 | `OpenCode Go` | `opencode-go/muse-spark-1.3-contributor` | `low`, `medium`, `high`, `xhigh` | `high` |
+| `OpenCode Go` | `opencode-go/subq-savant-1.5` | `low`, `high`, `max` | `high` |
+| `OpenCode Go` | `opencode-go/subq-savant-1.4` | `low`, `high`, `max` | `high` |
 | `OpenCode Go` | `opencode-go/subq-savant-1.4-free` | `""`, `low`, `medium`, `high` | `""` |
 | `Grok Build` | `grok-4.7-xhigh` | `xhigh` | `xhigh` |
 | `Grok Build` | `grok-4.7` | `""`, `low`, `medium`, `high`, `xhigh` | `high` |
